@@ -15,7 +15,7 @@ A personal timetable, attendance, and study tracker built with plain HTML, CSS, 
 - **Daily Goals** — Simple checklist integrated with the dashboard progress bar and XP system.
 - **Stats** — Interactive bar and line charts for attendance by subject and the last 7 days.
 - **Exam Countdown** — Track upcoming exams sorted by date with remaining days highlighted by urgency.
-- **Themes & Settings** — Switch between 5 themes (`dark`, `amoled`, `cyber`, `glass`, `light`), enable desktop notifications, export/import data as JSON, or reset all user data.
+- **Themes & Settings** — Switch between 11 themes (`dark`, `amoled`, `cyber`, `glass`, `light`, `graph`, `graph-dark`, `paper`, `mint`, `sky`, `rose`), enable desktop notifications, export/import data as JSON, or reset all user data.
 
 ## Project Structure
 

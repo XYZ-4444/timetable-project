@@ -322,9 +322,12 @@
   }
 
   function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
+    const valid = $$('#themePick button').some((btn) => btn.dataset.th === theme);
+    const activeTheme = valid ? theme : 'dark';
+    DB.theme = activeTheme;
+    document.documentElement.setAttribute('data-theme', activeTheme);
     $$('#themePick button').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.th === theme);
+      btn.classList.toggle('active', btn.dataset.th === activeTheme);
     });
   }
 
@@ -747,6 +750,7 @@
     const mutedColor = styles.getPropertyValue('--muted').trim() || '#c9b8e8';
     const primaryColor = styles.getPropertyValue('--primary').trim() || '#a855f7';
     const accentColor = styles.getPropertyValue('--accent').trim() || '#e879f9';
+    const chartFill = styles.getPropertyValue('--chart-fill').trim() || 'rgba(168, 85, 247, 0.2)';
 
     const labels = [];
     const trendData = [];
@@ -773,7 +777,7 @@
             label: 'Attendance %',
             data: trendData,
             borderColor: primaryColor,
-            backgroundColor: 'rgba(168, 85, 247, 0.2)',
+            backgroundColor: chartFill,
             tension: 0.4,
             fill: true,
             pointBackgroundColor: accentColor,
