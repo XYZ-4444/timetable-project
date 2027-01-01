@@ -8,6 +8,8 @@
     DATA_PREFIX: 'sv_data_',
   };
 
+  const DEFAULT_ACCENT_COLOR = '#EAC54F';
+
   const POMODORO = {
     FOCUS_SECONDS: 25 * 60,
     BREAK_SECONDS: 5 * 60,
@@ -40,7 +42,6 @@
     streak: { count: 0, last: null },
     xp: 0,
     pomToday: { date: null, count: 0 },
-    theme: 'dark',
   });
 
   /* ========== STATE ========== */
@@ -130,7 +131,7 @@
     if ('Notification' in window && Notification.permission === 'granted') {
       new Notification(title, { body });
     }
-    toast(`${title} — ${body}`);
+    toast(`${title} - ${body}`);
   }
 
   function openModal(id) {
@@ -165,7 +166,8 @@
     try {
       const saved = JSON.parse(localStorage.getItem(dataKey()));
       if (saved && typeof saved === 'object') {
-        DB = { ...createDefaultDB(), ...saved };
+        const { theme: _ignoredTheme, ...rest } = saved;
+        DB = { ...createDefaultDB(), ...rest };
       }
     } catch {
       // Keep default state if stored JSON is corrupted.
@@ -253,7 +255,7 @@
     const pass = $('sPass').value;
 
     if (!name || !email || pass.length < 4) {
-      toast('Fill all fields (password ≥ 4 chars)');
+      toast('Fill all fields (password must be at least 4 characters)');
       return;
     }
 
@@ -267,7 +269,7 @@
     saveUsers(users);
     currentUser = email;
     sessionStorage.setItem(STORAGE_KEYS.CURRENT_USER, email);
-    toast('Account created! Logging in...');
+    toast('Account created. Logging in...');
     initApp();
   }
 
@@ -302,35 +304,6 @@
     location.reload();
   }
 
-  /* ========== PARTICLES & THEME ========== */
-  function initParticles() {
-    const container = $('particles');
-    if (!container || container.childElementCount) return;
-
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < 25; i++) {
-      const particle = document.createElement('span');
-      const size = `${4 + Math.random() * 8}px`;
-      particle.style.left = `${Math.random() * 100}%`;
-      particle.style.animationDuration = `${8 + Math.random() * 12}s`;
-      particle.style.animationDelay = `${Math.random() * 8}s`;
-      particle.style.width = size;
-      particle.style.height = size;
-      fragment.appendChild(particle);
-    }
-    container.appendChild(fragment);
-  }
-
-  function applyTheme(theme) {
-    const valid = $$('#themePick button').some((btn) => btn.dataset.th === theme);
-    const activeTheme = valid ? theme : 'dark';
-    DB.theme = activeTheme;
-    document.documentElement.setAttribute('data-theme', activeTheme);
-    $$('#themePick button').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.th === activeTheme);
-    });
-  }
-
   /* ========== RENDER ORCHESTRATION ========== */
   function fillSelects() {
     const options = DB.subjects
@@ -339,7 +312,7 @@
 
     ['slotSubj', 'predSubj', 'noteSubj'].forEach((id) => {
       const el = $(id);
-      if (el) el.innerHTML = `<option value="">— Select subject —</option>${options}`;
+      if (el) el.innerHTML = `<option value="">Select subject</option>${options}`;
     });
   }
 
@@ -366,22 +339,25 @@
     const todaySlots = (DB.schedule[new Date().getDay()] || []).slice()
       .sort((a, b) => a.start.localeCompare(b.start));
     $('wToday').textContent = todaySlots.length;
-    $('wTodaySub').textContent = todaySlots.length ? 'Tap timetable to view' : 'Free day!';
+    $('wTodaySub').textContent = todaySlots.length ? 'Open Timetable to view' : 'Free day';
     $('wXp').textContent = DB.xp;
     $('wLvl').textContent = `Level ${Math.floor(DB.xp / 100) + 1}`;
 
     const todayEl = $('todaySched');
     if (!todaySlots.length) {
-      todayEl.innerHTML = '<p class="empty-msg">No classes scheduled today 🎉</p>';
+      todayEl.innerHTML = '<p class="empty-msg">No classes scheduled today.</p>';
     } else {
       todayEl.innerHTML = todaySlots.map((slot) => {
         const sub = getSubjectById(slot.subjectId);
         if (!sub) return '';
+        const roomPill = slot.room
+          ? `<span class="pill"><span class="color-dot pill-dot" style="background:${escapeHtml(sub.color)}"></span>${escapeHtml(slot.room)}</span>`
+          : '';
         return `
           <div class="slot">
             <div class="time">${escapeHtml(slot.start)}</div>
             <div class="name">${escapeHtml(sub.name)}</div>
-            <span class="pill" style="background:${escapeHtml(sub.color)}">${escapeHtml(slot.room || '')}</span>
+            ${roomPill}
           </div>`;
       }).join('');
     }
@@ -458,7 +434,7 @@
       return;
     }
 
-    $('attModalTitle').textContent = `Attendance — ${date.toDateString()}`;
+    $('attModalTitle').textContent = `Attendance - ${date.toDateString()}`;
     const current = DB.attendance[dateKey] || {};
 
     $('attModalBody').innerHTML = slots.map((slot) => {
@@ -473,8 +449,8 @@
           </div>
           <div class="slot-actions">
             <button type="button" class="btn sm ${status === 'p' ? '' : 'ghost'}" data-action="mark-att" data-date="${dateKey}" data-slot="${escapeHtml(slot.id)}" data-val="p">P</button>
-            <button type="button" class="btn sm danger ${status === 'a' ? '' : 'ghost'}" data-action="mark-att" data-date="${dateKey}" data-slot="${escapeHtml(slot.id)}" data-val="a">A</button>
-            <button type="button" class="btn sm ghost" data-action="mark-att" data-date="${dateKey}" data-slot="${escapeHtml(slot.id)}" data-val="">—</button>
+            <button type="button" class="btn sm ${status === 'a' ? 'danger' : 'danger-ghost'}" data-action="mark-att" data-date="${dateKey}" data-slot="${escapeHtml(slot.id)}" data-val="a">A</button>
+            <button type="button" class="btn sm ghost" data-action="mark-att" data-date="${dateKey}" data-slot="${escapeHtml(slot.id)}" data-val="" aria-label="Clear attendance"><i class="fa-solid fa-minus"></i></button>
           </div>
         </div>`;
     }).join('');
@@ -570,17 +546,21 @@
     }
 
     el.innerHTML = list.map((slot) => {
-      const sub = getSubjectById(slot.subjectId) || { name: '?', color: '#888' };
-      const roomHtml = slot.room ? `<span class="slot-room">• ${escapeHtml(slot.room)}</span>` : '';
-      const alarmHtml = slot.alarm ? ' 🔔' : '';
+      const sub = getSubjectById(slot.subjectId) || { name: '?', color: '#71717A' };
+      const roomHtml = slot.room ? `<span class="slot-room"> • ${escapeHtml(slot.room)}</span>` : '';
+      const alarmHtml = slot.alarm
+        ? '<i class="fa-solid fa-bell alarm-icon" title="Alarm enabled" aria-label="Alarm enabled"></i>'
+        : '';
       return `
         <div class="slot" draggable="true" data-id="${escapeHtml(slot.id)}">
           <div class="time">${escapeHtml(slot.start)}-${escapeHtml(slot.end)}</div>
           <div class="name">
-            <span class="color-dot" style="background:${escapeHtml(sub.color)}"></span>${escapeHtml(sub.name)} ${roomHtml}${alarmHtml}
+            <span class="color-dot" style="background:${escapeHtml(sub.color)}"></span>${escapeHtml(sub.name)}${roomHtml}${alarmHtml}
           </div>
-          <button type="button" class="btn sm ghost" data-action="edit-slot" data-id="${escapeHtml(slot.id)}" aria-label="Edit class">✎</button>
-          <button type="button" class="btn sm danger" data-action="delete-slot" data-id="${escapeHtml(slot.id)}" aria-label="Delete class">✕</button>
+          <div class="slot-actions">
+            <button type="button" class="btn sm ghost" data-action="edit-slot" data-id="${escapeHtml(slot.id)}" aria-label="Edit class"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="btn sm danger-ghost" data-action="delete-slot" data-id="${escapeHtml(slot.id)}" aria-label="Delete class"><i class="fa-solid fa-xmark"></i></button>
+          </div>
         </div>`;
     }).join('');
 
@@ -619,7 +599,7 @@
 
     $('subjModalTitle').textContent = subj ? 'Edit Subject' : 'Add Subject';
     $('subjName').value = subj ? subj.name : '';
-    $('subjColor').value = subj ? subj.color : '#a855f7';
+    $('subjColor').value = subj ? subj.color : DEFAULT_ACCENT_COLOR;
     openModal('subjModal');
   }
 
@@ -673,7 +653,7 @@
         <div><span class="color-dot" style="background:${escapeHtml(sub.color)}"></span><b>${escapeHtml(sub.name)}</b></div>
         <div class="slot-actions">
           <button type="button" class="btn sm ghost" data-action="edit-subj" data-id="${escapeHtml(sub.id)}">Edit</button>
-          <button type="button" class="btn sm danger" data-action="delete-subj" data-id="${escapeHtml(sub.id)}">Delete</button>
+          <button type="button" class="btn sm danger-ghost" data-action="delete-subj" data-id="${escapeHtml(sub.id)}">Delete</button>
         </div>
       </div>`).join('');
   }
@@ -724,11 +704,11 @@
     if (pct >= target) {
       let canSkip = 0;
       while ((s.p / (total + canSkip + 1)) * 100 >= target) canSkip++;
-      html += `✅ You can skip <b>${canSkip}</b> upcoming class${canSkip !== 1 ? 'es' : ''} and still maintain ${target}%.`;
+      html += `<i class="fa-solid fa-circle-check status-good" aria-hidden="true"></i>You can skip <b>${canSkip}</b> upcoming class${canSkip !== 1 ? 'es' : ''} and still maintain ${target}%.`;
     } else {
       let need = 0;
       while (((s.p + need) / (total + need)) * 100 < target) need++;
-      html += `⚠️ You need to attend <b>${need}</b> consecutive class${need !== 1 ? 'es' : ''} to reach ${target}%.`;
+      html += `<i class="fa-solid fa-triangle-exclamation status-warn" aria-hidden="true"></i>You need to attend <b>${need}</b> consecutive class${need !== 1 ? 'es' : ''} to reach ${target}%.`;
     }
 
     $('predOut').innerHTML = html;
@@ -746,11 +726,11 @@
     if (typeof Chart === 'undefined') return;
 
     const styles = getComputedStyle(document.documentElement);
-    const textColor = styles.getPropertyValue('--text').trim() || '#fff';
-    const mutedColor = styles.getPropertyValue('--muted').trim() || '#c9b8e8';
-    const primaryColor = styles.getPropertyValue('--primary').trim() || '#a855f7';
-    const accentColor = styles.getPropertyValue('--accent').trim() || '#e879f9';
-    const chartFill = styles.getPropertyValue('--chart-fill').trim() || 'rgba(168, 85, 247, 0.2)';
+    const textColor = styles.getPropertyValue('--text').trim() || '#F5F5F5';
+    const mutedColor = styles.getPropertyValue('--muted').trim() || '#A1A1AA';
+    const primaryColor = styles.getPropertyValue('--primary').trim() || DEFAULT_ACCENT_COLOR;
+    const gridColor = styles.getPropertyValue('--grid-line').trim() || 'rgba(255, 255, 255, 0.07)';
+    const chartFill = 'rgba(234, 197, 79, 0.1)';
 
     const labels = [];
     const trendData = [];
@@ -778,9 +758,13 @@
             data: trendData,
             borderColor: primaryColor,
             backgroundColor: chartFill,
-            tension: 0.4,
+            borderWidth: 2,
+            tension: 0.35,
             fill: true,
-            pointBackgroundColor: accentColor,
+            pointBackgroundColor: primaryColor,
+            pointBorderColor: '#080808',
+            pointBorderWidth: 2,
+            pointRadius: 4,
           }],
         },
         options: {
@@ -788,8 +772,8 @@
           maintainAspectRatio: false,
           plugins: { legend: { labels: { color: textColor } } },
           scales: {
-            x: { ticks: { color: mutedColor } },
-            y: { min: 0, max: 100, ticks: { color: mutedColor } },
+            x: { ticks: { color: mutedColor }, grid: { color: gridColor } },
+            y: { min: 0, max: 100, ticks: { color: mutedColor }, grid: { color: gridColor } },
           },
         },
       });
@@ -806,6 +790,8 @@
           datasets: [{
             data: stats.map((s) => s.p + s.a),
             backgroundColor: stats.map((s) => s.color),
+            borderColor: '#111111',
+            borderWidth: 2,
           }],
         },
         options: {
@@ -827,6 +813,7 @@
             label: '% Attendance',
             data: stats.map((s) => Math.round((s.p / (s.p + s.a)) * 100)),
             backgroundColor: stats.map((s) => s.color),
+            borderRadius: 6,
           }],
         },
         options: {
@@ -834,8 +821,8 @@
           maintainAspectRatio: false,
           plugins: { legend: { labels: { color: textColor } } },
           scales: {
-            x: { ticks: { color: mutedColor } },
-            y: { min: 0, max: 100, ticks: { color: mutedColor } },
+            x: { ticks: { color: mutedColor }, grid: { color: gridColor } },
+            y: { min: 0, max: 100, ticks: { color: mutedColor }, grid: { color: gridColor } },
           },
         },
       });
@@ -861,6 +848,7 @@
       ? (pomState.mode === 'focus' ? 'Focusing' : 'Break')
       : 'Ready';
     $('pomMode').textContent = pomState.mode === 'focus' ? 'Focus Time' : 'Break Time';
+    $('pomTimerRing').classList.toggle('is-running', pomState.running);
 
     const circumference = 2 * Math.PI * POMODORO.RING_RADIUS;
     $('pomRing').style.strokeDashoffset = circumference * (1 - pomState.remaining / pomState.total);
@@ -899,11 +887,11 @@
       DB.pomToday.count++;
       DB.xp += 20;
       saveDB();
-      notify('🍅 Focus done!', 'Take a 5 min break.');
+      notify('Focus complete', 'Take a 5 minute break.');
       pomState.mode = 'break';
       pomState.remaining = POMODORO.BREAK_SECONDS;
     } else {
-      notify('☕ Break over!', 'Back to focus.');
+      notify('Break over', 'Back to focus.');
       pomState.mode = 'focus';
       pomState.remaining = POMODORO.FOCUS_SECONDS;
     }
@@ -923,7 +911,7 @@
     $('noteSubj').value = note ? note.subjectId || '' : '';
     $('noteTags').value = note ? (note.tags || []).join(', ') : '';
     $('noteBody').value = note ? note.body : '';
-    $('noteColor').value = note ? note.color : '#a855f7';
+    $('noteColor').value = note ? note.color : DEFAULT_ACCENT_COLOR;
     openModal('noteModal');
   }
 
@@ -986,19 +974,20 @@
       const tagsHtml = (note.tags || [])
         .map((t) => `<span class="tag">#${escapeHtml(t)}</span>`)
         .join('');
+      const accentColor = escapeHtml(note.color || DEFAULT_ACCENT_COLOR);
 
       return `
-        <div class="note" style="background:${escapeHtml(note.color)}22;border-color:${escapeHtml(note.color)}">
+        <div class="note" style="border-left-color:${accentColor}">
           <div class="meta">
             <span>${subHtml}${new Date(note.updated).toLocaleDateString()}</span>
             <span class="note-actions">
-              <button type="button" class="btn sm ghost" data-action="edit-note" data-id="${escapeHtml(note.id)}" aria-label="Edit note">✎</button>
-              <button type="button" class="btn sm danger" data-action="delete-note" data-id="${escapeHtml(note.id)}" aria-label="Delete note">✕</button>
+              <button type="button" class="btn sm ghost" data-action="edit-note" data-id="${escapeHtml(note.id)}" aria-label="Edit note"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="btn sm danger-ghost" data-action="delete-note" data-id="${escapeHtml(note.id)}" aria-label="Delete note"><i class="fa-solid fa-xmark"></i></button>
             </span>
           </div>
-          <b>${escapeHtml(note.title)}</b>
+          <span class="title">${escapeHtml(note.title)}</span>
           <div class="body">${escapeHtml(note.body)}</div>
-          <div class="note-tags">${tagsHtml}</div>
+          ${tagsHtml ? `<div class="note-tags">${tagsHtml}</div>` : ''}
         </div>`;
     }).join('');
   }
@@ -1041,7 +1030,7 @@
       <div class="slot">
         <input class="goal-check" type="checkbox" ${goal.done ? 'checked' : ''} data-action="toggle-goal" data-id="${escapeHtml(goal.id)}">
         <div class="name ${goal.done ? 'goal-name--done' : ''}">${escapeHtml(goal.text)}</div>
-        <button type="button" class="btn sm danger" data-action="delete-goal" data-id="${escapeHtml(goal.id)}" aria-label="Delete goal">✕</button>
+        <button type="button" class="btn sm danger-ghost" data-action="delete-goal" data-id="${escapeHtml(goal.id)}" aria-label="Delete goal"><i class="fa-solid fa-xmark"></i></button>
       </div>`).join('');
   }
 
@@ -1050,7 +1039,7 @@
     const name = $('examName').value.trim();
     const date = $('examDate').value;
     if (!name || !date) {
-      toast('Fill both');
+      toast('Fill both fields');
       return;
     }
 
@@ -1091,7 +1080,7 @@
               <span class="exam-date">${examDate.toDateString()}</span>
             </div>
             <div class="exam-days" style="color:${colorVar}">${days >= 0 ? `${days}d` : 'past'}</div>
-            <button type="button" class="btn sm danger" data-action="delete-exam" data-id="${escapeHtml(exam.id)}" aria-label="Delete exam">✕</button>
+            <button type="button" class="btn sm danger-ghost" data-action="delete-exam" data-id="${escapeHtml(exam.id)}" aria-label="Delete exam"><i class="fa-solid fa-xmark"></i></button>
           </div>`;
       }).join('');
   }
@@ -1112,7 +1101,7 @@
         alarmedKeys.add(key);
         const sub = getSubjectById(slot.subjectId);
         const roomNote = slot.room ? ` • ${slot.room}` : '';
-        notify(`⏰ Upcoming: ${sub ? sub.name : 'Class'}`, `Starts at ${slot.start}${roomNote}`);
+        notify(`Upcoming: ${sub ? sub.name : 'Class'}`, `Starts at ${slot.start}${roomNote}`);
         beep();
       }
     });
@@ -1120,10 +1109,10 @@
 
   function requestNotifications() {
     if (!('Notification' in window)) {
-      toast('Not supported');
+      toast('Notifications are not supported in this browser');
       return;
     }
-    Notification.requestPermission().then((permission) => toast(`Permission: ${permission}`));
+    Notification.requestPermission().then((permission) => toast(`Notification permission: ${permission}`));
   }
 
   /* ========== EXPORT / IMPORT ========== */
@@ -1135,7 +1124,7 @@
     link.download = `studyverse-${currentUser}-${Date.now()}.json`;
     link.click();
     URL.revokeObjectURL(url);
-    toast('Exported!');
+    toast('Data exported');
   }
 
   function importData(event) {
@@ -1146,14 +1135,14 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        DB = { ...createDefaultDB(), ...parsed };
+        const { theme: _ignoredTheme, ...rest } = parsed && typeof parsed === 'object' ? parsed : {};
+        DB = { ...createDefaultDB(), ...rest };
         saveDB();
-        applyTheme(DB.theme);
         renderAll();
         pomInit();
-        toast('Imported!');
+        toast('Data imported');
       } catch {
-        toast('Invalid file');
+        toast('Invalid JSON file');
       } finally {
         event.target.value = '';
       }
@@ -1208,15 +1197,6 @@
         $('sidebar').classList.remove('open');
 
         if (tab === 'stats') renderCharts();
-      });
-    });
-
-    $$('#themePick button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        DB.theme = btn.dataset.th;
-        applyTheme(DB.theme);
-        saveDB();
-        renderCharts();
       });
     });
   }
@@ -1275,7 +1255,6 @@
     $('userLbl').textContent = getUsers()[currentUser].name;
     $('dayPick').value = String(new Date().getDay());
 
-    applyTheme(DB.theme);
     bumpStreak();
     pomInit();
     renderAll();
@@ -1287,7 +1266,7 @@
   }
 
   function boot() {
-    initParticles();
+    document.documentElement.removeAttribute('data-theme');
     setupNav();
     setupGlobalEvents();
 

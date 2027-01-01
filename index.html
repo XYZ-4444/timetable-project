@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Timetable</title>
+  <title>TimeTable</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="particles" id="particles" aria-hidden="true"></div>
-
   <!-- Auth Screen -->
   <div id="authScreen" class="auth-wrap">
     <div class="auth-card">
-      <h2>✨ TimeTable</h2>
-      <p class="sub">Your personal timetable &amp; attendance universe.</p>
+      <div class="auth-brand">
+        <i class="fa-solid fa-table-columns accent-icon" aria-hidden="true"></i>
+        <h2>TimeTable</h2>
+      </div>
+      <p class="sub">Your personal timetable &amp; attendance workspace.</p>
 
       <form id="loginForm" novalidate>
         <div class="row">
@@ -55,34 +56,45 @@
   <!-- Main App -->
   <div id="app" class="app hidden">
     <aside class="sidebar" id="sidebar">
-      <div class="logo">✨ TimeTable</div>
+      <div class="logo">
+        <i class="fa-solid fa-table-columns accent-icon" aria-hidden="true"></i>
+        <span>TimeTable</span>
+      </div>
       <nav class="nav" aria-label="Main navigation">
         <button type="button" data-tab="dash" class="active"><i class="fa-solid fa-house"></i>Dashboard</button>
         <button type="button" data-tab="cal"><i class="fa-solid fa-calendar-days"></i>Calendar</button>
         <button type="button" data-tab="sched"><i class="fa-solid fa-table"></i>Timetable</button>
         <button type="button" data-tab="att"><i class="fa-solid fa-square-check"></i>Attendance</button>
         <button type="button" data-tab="subj"><i class="fa-solid fa-book"></i>Subjects</button>
-        <button type="button" data-tab="pom"><i class="fa-solid fa-alarm-clock"></i>Pomodoro</button>
+        <button type="button" data-tab="pom"><i class="fa-solid fa-stopwatch"></i>Pomodoro</button>
         <button type="button" data-tab="notes"><i class="fa-solid fa-file-pen"></i>Notes</button>
-        <button type="button" data-tab="goals"><i class="fa-solid fa-trophy"></i>Goals</button>
+        <button type="button" data-tab="goals"><i class="fa-solid fa-bullseye"></i>Goals</button>
         <button type="button" data-tab="stats"><i class="fa-solid fa-chart-simple"></i>Stats</button>
-        <button type="button" data-tab="exam"><i class="fa-solid fa-calculator"></i>Exam Countdown</button>
+        <button type="button" data-tab="exam"><i class="fa-solid fa-calendar-check"></i>Exam Countdown</button>
         <button type="button" data-tab="settings"><i class="fa-solid fa-gear"></i>Settings</button>
       </nav>
       <div class="user-box">
         <div class="user-box__label">Logged in as</div>
         <div id="userLbl" class="user-box__name"></div>
-        <button class="btn sm ghost btn--block user-box__logout" type="button" data-action="logout">Logout</button>
+        <button class="btn sm ghost btn--block user-box__logout" type="button" data-action="logout">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <button class="menu-btn" type="button" data-action="toggle-sidebar" aria-label="Toggle menu">☰</button>
+        <button class="menu-btn" type="button" data-action="toggle-sidebar" aria-label="Toggle menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
         <h1 id="pageTitle">Dashboard</h1>
         <div class="top-actions">
-          <button class="btn ghost sm" type="button" data-action="export-data">⬇ Export</button>
-          <button class="btn ghost sm" type="button" data-action="trigger-import">⬆ Import</button>
+          <button class="btn ghost sm" type="button" data-action="export-data">
+            <i class="fa-solid fa-download"></i> Export
+          </button>
+          <button class="btn ghost sm" type="button" data-action="trigger-import">
+            <i class="fa-solid fa-upload"></i> Import
+          </button>
           <input type="file" id="importFile" class="hidden" accept=".json">
         </div>
       </header>
@@ -96,7 +108,7 @@
             <div class="sub" id="wAttSub">No data yet</div>
           </div>
           <div class="widget streak-card">
-            <div class="label">Study Streak 🔥</div>
+            <div class="label"><i class="fa-solid fa-fire accent-icon"></i> Study Streak</div>
             <div class="value" id="wStreak">0</div>
             <div class="sub">days in a row</div>
           </div>
@@ -114,11 +126,11 @@
 
         <div class="grid g2 card--spaced">
           <div class="card">
-            <h3 class="card-title">⏰ Today's Schedule</h3>
+            <h3 class="card-title"><i class="fa-regular fa-clock section-icon"></i>Today's Schedule</h3>
             <div id="todaySched"></div>
           </div>
           <div class="card">
-            <h3 class="card-title">💭 Daily Spark</h3>
+            <h3 class="card-title"><i class="fa-solid fa-quote-left section-icon"></i>Daily Spark</h3>
             <p class="quote" id="quote"></p>
             <div class="progress-block">
               <div class="progress-label">Daily Goal Progress</div>
@@ -126,13 +138,13 @@
               <div class="progress-meta" id="goalLbl">0 / 0 tasks</div>
             </div>
             <div class="clock-block">
-              <div class="progress-label">🌤️ <span id="clock"></span></div>
+              <div class="progress-label"><i class="fa-regular fa-calendar section-icon"></i><span id="clock"></span></div>
             </div>
           </div>
         </div>
 
         <div class="card card--spaced">
-          <h3 class="card-title">📈 Weekly Attendance Trend</h3>
+          <h3 class="card-title"><i class="fa-solid fa-chart-line section-icon"></i>Weekly Attendance Trend</h3>
           <div class="chart-wrap"><canvas id="weekChart"></canvas></div>
         </div>
       </section>
@@ -141,9 +153,13 @@
       <section id="tab-cal" class="section">
         <div class="card">
           <div class="cal-head">
-            <button class="btn ghost sm" type="button" data-action="prev-month">‹ Prev</button>
+            <button class="btn ghost sm" type="button" data-action="prev-month">
+              <i class="fa-solid fa-chevron-left"></i> Prev
+            </button>
             <h3 id="calTitle"></h3>
-            <button class="btn ghost sm" type="button" data-action="next-month">Next ›</button>
+            <button class="btn ghost sm" type="button" data-action="next-month">
+              Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
           </div>
           <div class="cal-grid" id="calDays"></div>
           <div class="cal-grid cal-grid--body" id="calGrid"></div>
@@ -156,7 +172,7 @@
         <div class="card">
           <div class="section-head section-head--wrap">
             <div>
-              <h3>Weekly Timetable</h3>
+              <h3><i class="fa-solid fa-table section-icon"></i>Weekly Timetable</h3>
               <select id="dayPick" class="day-pick" aria-label="Select day of week">
                 <option value="0">Sunday</option>
                 <option value="1">Monday</option>
@@ -167,10 +183,12 @@
                 <option value="6">Saturday</option>
               </select>
             </div>
-            <button class="btn" type="button" data-action="open-slot-modal">+ Add Class</button>
+            <button class="btn" type="button" data-action="open-slot-modal">
+              <i class="fa-solid fa-plus"></i> Add Class
+            </button>
           </div>
           <div id="schedList"></div>
-          <p class="section-note">💡 Drag classes to reorder them.</p>
+          <p class="section-note"><i class="fa-solid fa-grip-vertical section-icon"></i>Drag classes to reorder them.</p>
         </div>
       </section>
 
@@ -178,12 +196,12 @@
       <section id="tab-att" class="section">
         <div class="grid g2">
           <div class="card">
-            <h3 class="card-title">📊 Attendance Summary</h3>
+            <h3 class="card-title"><i class="fa-solid fa-chart-bar section-icon"></i>Attendance Summary</h3>
             <div id="attSummary"></div>
           </div>
           <div class="card">
-            <h3 class="card-title">🧮 Smart Predictor</h3>
-            <p class="muted-text mb-sm">Calculate how many classes you need (or can skip) to maintain your target %.</p>
+            <h3 class="card-title"><i class="fa-solid fa-calculator section-icon"></i>Smart Predictor</h3>
+            <p class="muted-text mb-sm">Calculate how many classes you need (or can skip) to maintain your target percentage.</p>
             <div class="row"><select id="predSubj" aria-label="Subject for prediction"></select></div>
             <div class="row"><input class="input" id="predTarget" type="number" min="1" max="100" value="75" placeholder="Target %"></div>
             <button class="btn btn--block" type="button" data-action="predict">Calculate</button>
@@ -191,7 +209,7 @@
           </div>
         </div>
         <div class="card card--spaced">
-          <h3 class="card-title">📉 Per-subject Distribution</h3>
+          <h3 class="card-title"><i class="fa-solid fa-chart-pie section-icon"></i>Per-subject Distribution</h3>
           <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
         </div>
       </section>
@@ -200,8 +218,10 @@
       <section id="tab-subj" class="section">
         <div class="card">
           <div class="section-head">
-            <h3>📚 Subjects</h3>
-            <button class="btn" type="button" data-action="open-subj-modal">+ Add Subject</button>
+            <h3><i class="fa-solid fa-book section-icon"></i>Subjects</h3>
+            <button class="btn" type="button" data-action="open-subj-modal">
+              <i class="fa-solid fa-plus"></i> Add Subject
+            </button>
           </div>
           <div id="subjList"></div>
         </div>
@@ -210,15 +230,9 @@
       <!-- Pomodoro -->
       <section id="tab-pom" class="section">
         <div class="card card--center">
-          <h3 id="pomMode">Focus Time</h3>
-          <div class="timer-ring">
-            <svg width="240" height="240" viewBox="0 0 240 240">
-              <defs>
-                <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="var(--primary)"/>
-                  <stop offset="100%" stop-color="var(--accent)"/>
-                </linearGradient>
-              </defs>
+          <h3 id="pomMode" class="card-title">Focus Time</h3>
+          <div class="timer-ring" id="pomTimerRing">
+            <svg width="240" height="240" viewBox="0 0 240 240" aria-hidden="true">
               <circle class="track" cx="120" cy="120" r="110"/>
               <circle class="prog" id="pomRing" cx="120" cy="120" r="110" stroke-dasharray="691" stroke-dashoffset="0"/>
             </svg>
@@ -228,9 +242,15 @@
             </div>
           </div>
           <div class="pom-actions">
-            <button class="btn" type="button" data-action="pom-start">▶ Start</button>
-            <button class="btn ghost" type="button" data-action="pom-pause">⏸ Pause</button>
-            <button class="btn ghost" type="button" data-action="pom-reset">⟲ Reset</button>
+            <button class="btn" type="button" data-action="pom-start">
+              <i class="fa-solid fa-play"></i> Start
+            </button>
+            <button class="btn ghost" type="button" data-action="pom-pause">
+              <i class="fa-solid fa-pause"></i> Pause
+            </button>
+            <button class="btn ghost" type="button" data-action="pom-reset">
+              <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
           </div>
           <div class="pom-count">Completed sessions today: <b id="pomCount">0</b></div>
         </div>
@@ -240,10 +260,15 @@
       <section id="tab-notes" class="section">
         <div class="card">
           <div class="section-head">
-            <h3>📝 Notes</h3>
-            <button class="btn" type="button" data-action="open-note-modal">+ New Note</button>
+            <h3><i class="fa-solid fa-file-pen section-icon"></i>Notes</h3>
+            <button class="btn" type="button" data-action="open-note-modal">
+              <i class="fa-solid fa-plus"></i> New Note
+            </button>
           </div>
-          <input class="input note-search" id="noteSearch" placeholder="🔍 Search notes...">
+          <div class="search-field">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input class="input" id="noteSearch" placeholder="Search notes..." aria-label="Search notes">
+          </div>
           <div id="notesList"></div>
         </div>
       </section>
@@ -252,8 +277,10 @@
       <section id="tab-goals" class="section">
         <div class="card">
           <div class="section-head">
-            <h3>🎯 Daily Goals</h3>
-            <button class="btn" type="button" data-action="add-goal">+ Add Goal</button>
+            <h3><i class="fa-solid fa-bullseye section-icon"></i>Daily Goals</h3>
+            <button class="btn" type="button" data-action="add-goal">
+              <i class="fa-solid fa-plus"></i> Add Goal
+            </button>
           </div>
           <div id="goalsList"></div>
         </div>
@@ -263,11 +290,11 @@
       <section id="tab-stats" class="section">
         <div class="grid g2">
           <div class="card">
-            <h3 class="card-title">Attendance by Subject</h3>
+            <h3 class="card-title"><i class="fa-solid fa-chart-simple section-icon"></i>Attendance by Subject</h3>
             <div class="chart-wrap"><canvas id="barChart"></canvas></div>
           </div>
           <div class="card">
-            <h3 class="card-title">Weekly Trend</h3>
+            <h3 class="card-title"><i class="fa-solid fa-chart-line section-icon"></i>Weekly Trend</h3>
             <div class="chart-wrap"><canvas id="weekChart2"></canvas></div>
           </div>
         </div>
@@ -276,11 +303,13 @@
       <!-- Exams -->
       <section id="tab-exam" class="section">
         <div class="card">
-          <h3 class="card-title">🗓️ Exam Countdown</h3>
+          <h3 class="card-title"><i class="fa-solid fa-calendar-check section-icon"></i>Exam Countdown</h3>
           <div class="row">
             <input class="input" id="examName" placeholder="Exam name (e.g. JEE Mains)">
-            <input class="input" id="examDate" type="date">
-            <button class="btn" type="button" data-action="add-exam">+ Add</button>
+            <input class="input" id="examDate" type="date" aria-label="Exam date">
+            <button class="btn btn--auto" type="button" data-action="add-exam">
+              <i class="fa-solid fa-plus"></i> Add
+            </button>
           </div>
           <div id="examList" class="card--spaced"></div>
         </div>
@@ -289,27 +318,18 @@
       <!-- Settings -->
       <section id="tab-settings" class="section">
         <div class="card">
-          <h3 class="card-title">🎨 Theme</h3>
-          <div class="theme-pick" id="themePick">
-            <button type="button" data-th="dark" class="theme-swatch--dark" aria-label="Dark theme" title="Dark"></button>
-            <button type="button" data-th="amoled" class="theme-swatch--amoled" aria-label="AMOLED theme" title="AMOLED"></button>
-            <button type="button" data-th="cyber" class="theme-swatch--cyber" aria-label="Cyber theme" title="Cyber"></button>
-            <button type="button" data-th="glass" class="theme-swatch--glass" aria-label="Glass theme" title="Glass"></button>
-            <button type="button" data-th="light" class="theme-swatch--light" aria-label="Lavender light theme" title="Lavender Light"></button>
-            <button type="button" data-th="graph" class="theme-swatch--graph" aria-label="White grid paper theme" title="Grid Paper"></button>
-            <button type="button" data-th="graph-dark" class="theme-swatch--graph-dark" aria-label="Dark grid paper theme" title="Dark Grid"></button>
-            <button type="button" data-th="paper" class="theme-swatch--paper" aria-label="Cream paper light theme" title="Cream Paper"></button>
-            <button type="button" data-th="mint" class="theme-swatch--mint" aria-label="Mint light theme" title="Mint Light"></button>
-            <button type="button" data-th="sky" class="theme-swatch--sky" aria-label="Sky light theme" title="Sky Light"></button>
-            <button type="button" data-th="rose" class="theme-swatch--rose" aria-label="Rose light theme" title="Rose Light"></button>
-          </div>
-
-          <h3 class="settings-title">🔔 Notifications</h3>
+          <h3 class="card-title"><i class="fa-solid fa-bell section-icon"></i>Notifications</h3>
           <button class="btn ghost" type="button" data-action="ask-notif">Enable desktop notifications</button>
 
-          <h3 class="settings-title">💾 Data</h3>
-          <button class="btn ghost" type="button" data-action="export-data">Export JSON</button>
-          <button class="btn danger btn--spaced" type="button" data-action="erase-user">Reset all data</button>
+          <h3 class="settings-title"><i class="fa-solid fa-database section-icon"></i>Data</h3>
+          <div class="settings-actions">
+            <button class="btn ghost" type="button" data-action="export-data">
+              <i class="fa-solid fa-download"></i> Export JSON
+            </button>
+            <button class="btn danger" type="button" data-action="erase-user">
+              <i class="fa-solid fa-trash"></i> Reset all data
+            </button>
+          </div>
         </div>
       </section>
     </main>
@@ -340,7 +360,7 @@
     <div class="modal-card">
       <h3 id="subjModalTitle">Add Subject</h3>
       <div class="row"><input class="input" id="subjName" placeholder="Subject name"></div>
-      <div class="row"><input class="input" id="subjColor" type="color" value="#a855f7" aria-label="Subject color"></div>
+      <div class="row"><input class="input" id="subjColor" type="color" value="#EAC54F" aria-label="Subject color"></div>
       <div class="row">
         <button class="btn" type="button" data-action="save-subj">Save</button>
         <button class="btn ghost" type="button" data-close-modal="subjModal">Cancel</button>
@@ -356,7 +376,7 @@
       <div class="row"><select id="noteSubj" aria-label="Note subject"></select></div>
       <div class="row"><input class="input" id="noteTags" placeholder="Tags (comma separated)"></div>
       <div class="row"><textarea class="input" id="noteBody" rows="6" placeholder="Write your note..."></textarea></div>
-      <div class="row"><input class="input" id="noteColor" type="color" value="#a855f7" aria-label="Note color"></div>
+      <div class="row"><input class="input" id="noteColor" type="color" value="#EAC54F" aria-label="Note color"></div>
       <div class="row">
         <button class="btn" type="button" data-action="save-note">Save</button>
         <button class="btn ghost" type="button" data-close-modal="noteModal">Cancel</button>

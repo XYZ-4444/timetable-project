@@ -11,18 +11,19 @@ A personal timetable, attendance, and study tracker built with plain HTML, CSS, 
 - **Attendance & Predictor** — Per-subject attendance progress bars, a target % calculator (how many classes you can skip or need to attend), and a subject distribution chart.
 - **Subjects** — Create, edit, and delete color-coded subjects used across the timetable, attendance tracker, and notes.
 - **Pomodoro Timer** — 25-minute focus / 5-minute break timer with an animated SVG progress ring, daily completed session counter, audio chime, and optional desktop notifications.
-- **Notes** — Color-coded notes linked to subjects with comma-separated tags and live search.
+- **Notes** — Notes linked to subjects with subtle color accents, comma-separated tags, and live search.
 - **Daily Goals** — Simple checklist integrated with the dashboard progress bar and XP system.
 - **Stats** — Interactive bar and line charts for attendance by subject and the last 7 days.
 - **Exam Countdown** — Track upcoming exams sorted by date with remaining days highlighted by urgency.
-- **Themes & Settings** — Switch between 11 themes (`dark`, `amoled`, `cyber`, `glass`, `light`, `graph`, `graph-dark`, `paper`, `mint`, `sky`, `rose`), enable desktop notifications, export/import data as JSON, or reset all user data.
+- **Settings** — Enable desktop notifications, export/import data as JSON, or reset all user data.
+- **Design** — Minimalist Black Grid UI using a Black (`#080808`), Dark Graphite (`#181818`), and Golden Yellow (`#EAC54F`) palette with Font Awesome icons.
 
 ## Project Structure
 
 ```text
 timetable-project/
 ├── index.html   # App layout, navigation tabs, and modal dialogs
-├── style.css    # Theme variables, layout, component styles, and responsive rules
+├── style.css    # Black & Gold Grid design tokens, layout, components, and responsive rules
 ├── script.js    # Client-side state, storage, rendering, charts, and event handling
 └── README.md    # Project documentation
 ```
@@ -55,7 +56,7 @@ Loaded via CDN in `index.html` (internet connection required for icons, fonts, a
 All data stays in your browser:
 
 - `sv_users` (`localStorage`) — Registered local usernames and password hashes
-- `sv_data_<user>` (`localStorage`) — Subjects, schedule, attendance, notes, goals, exams, streak, XP, Pomodoro count, and theme
+- `sv_data_<user>` (`localStorage`) — Subjects, schedule, attendance, notes, goals, exams, streak, XP, and Pomodoro count
 - `sv_cur` (`sessionStorage`) — Currently signed-in user for the active tab session
 
 This app is designed for personal client-side use only; use **Export / Import** to back up or move your data between browsers.
