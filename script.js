@@ -1265,10 +1265,40 @@
     checkAlarms();
   }
 
+  function bindTiltTarget(el, maxDeg) {
+    el.addEventListener('pointermove', (event) => {
+      const rect = el.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      const rotateY = (x - 0.5) * (maxDeg * 2);
+      const rotateX = (0.5 - y) * (maxDeg * 2);
+
+      el.style.setProperty('--rx', `${rotateX.toFixed(2)}deg`);
+      el.style.setProperty('--ry', `${rotateY.toFixed(2)}deg`);
+      el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    });
+
+    el.addEventListener('pointerleave', () => {
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    });
+  }
+
+  function setupCardTilt() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    $$('.widget').forEach((el) => bindTiltTarget(el, 14));
+    $$('.timer-ring').forEach((el) => bindTiltTarget(el, 12));
+    $$('.auth-card').forEach((el) => bindTiltTarget(el, 8));
+  }
+
   function boot() {
     document.documentElement.removeAttribute('data-theme');
     setupNav();
     setupGlobalEvents();
+    setupCardTilt();
 
     const savedUser = sessionStorage.getItem(STORAGE_KEYS.CURRENT_USER);
     if (savedUser && getUsers()[savedUser]) {
